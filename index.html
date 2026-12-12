@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Alien Pintinho Tamagotchi</title>
+  <style>
+    :root {
+      --bg: #fdf2f8;
+      --card: #ffffff;
+      --primary: #ec4899;
+      --primary-dark: #db2777;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #fbcfe8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      color: white;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(236,72,153,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .coin-badge {
+      background: rgba(0,0,0,0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: rgba(255,255,255,0.25);
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      margin: 10px auto 0;
+      padding: 0 10px;
+    }
+    canvas#petCanvas {
+      width: 100%;
+      height: 260px;
+      border-radius: 20px;
+      background: #fff1f2;
+      border: 3px solid var(--border);
+      display: block;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .evo-bar-box {
+      background: white;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    .evo-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--primary-dark);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #fce7f3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f472b6, #db2777);
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    .stat-bar {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .stat-bar div { height: 100%; transition: width 0.3s; }
+    .care-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .care-btn {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .care-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .sliders-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 0.76rem;
+    }
+    .sliders-box input[type="range"] { width: 100%; accent-color: var(--primary); }
+    nav.tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      max-width: 540px;
+      width: 100%;
+      margin: 10px auto 0;
+      padding: 0 10px;
+    }
+    .tab-btn {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    main {
+      max-width: 540px;
+      width: 100%;
+      margin: 8px auto 24px;
+      padding: 0 10px;
+      flex: 1;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .grid-item {
+      background: white;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .grid-item:active { transform: scale(0.96); }
+    .grid-item.selected {
+      border-color: var(--primary);
+      background: #fdf2f8;
+      box-shadow: 0 0 0 2px rgba(236,72,153,0.2);
+    }
+    .grid-item .emoji { font-size: 1.35rem; }
+    .shop-cat {
+      font-weight: 800;
+      margin: 10px 0 6px;
+      color: var(--primary-dark);
+      font-size: 0.9rem;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    #minigameCanvas {
+      width: 100%;
+      height: 280px;
+      background: #f0f9ff;
+      border-radius: 14px;
+      border: 2px solid #bae6fd;
+      touch-action: none;
+      display: block;
+      margin: 8px 0;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="font-weight:800; font-size:1rem;">👽 Alien Pintinho</div>
+  <div style="display:flex; align-items:center; gap:8px;">
+    <div class="coin-badge">🪙 <span id="coinCount">100</span> alienigenacoins</div>
+    <button class="icon-btn" id="soundToggle" title="Som">🔊</button>
+  </div>
+</header>
+
+<div class="stage-wrapper">
+  <canvas id="petCanvas" width="500" height="260"></canvas>
+
+  <div class="evo-bar-box">
+    <div class="evo-header">
+      <span id="evoTitle">Estágio 1/30: Bebê de Feltro</span>
+      <span id="evoTimer">0s / 20s</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="evoFill"></div></div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      🍖 Fome: <b id="hungerVal">100%</b>
+      <div class="stat-bar"><div id="hungerBar" style="width:100%; background:#f97316;"></div></div>
+    </div>
+    <div class="stat-card">
+      💖 Feliz: <b id="happyVal">100%</b>
+      <div class="stat-bar"><div id="happyBar" style="width:100%; background:#ec4899;"></div></div>
+    </div>
+    <div class="stat-card">
+      ⚡ Energia: <b id="energyVal">100%</b>
+      <div class="stat-bar"><div id="energyBar" style="width:100%; background:#3b82f6;"></div></div>
+    </div>
+  </div>
+
+  <div class="care-row" id="careRow">
+    <button class="care-btn" id="btnFeed">🍓<span>Comer</span></button>
+    <button class="care-btn" id="btnPlay">🎾<span>Brincar</span></button>
+    <button class="care-btn" id="btnSleep">💤<span>Dormir</span></button>
+    <button class="care-btn" id="btnBath">🛁<span>Banho</span></button>
+    <button class="care-btn" id="btnPet">✋<span>Carinho</span></button>
+  </div>
+  <div id="reviveBox" style="display:none; text-align:center; margin-top:8px;">
+    <button class="btn-primary" id="btnRevive">💖 Reviver Alien Pintinho</button>
+  </div>
+
+  <div class="sliders-box">
+    <div>
+      ⚡ Velocidade: <b id="speedLabel">1.0x</b>
+      <input type="range" id="speedSlider" min="0.3" max="2.5" step="0.1" value="1.0" />
+    </div>
+    <div>
+      🦘 Altura do Pulo: <b id="jumpLabel">1.0x</b>
+      <input type="range" id="jumpSlider" min="0.4" max="2.2" step="0.1" value="1.0" />
+    </div>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="anims">🎭 Animações</button>
+  <button class="tab-btn" data-tab="games">🎮 Minijogos</button>
+  <button class="tab-btn" data-tab="shop">🛍️ Loja</button>
+  <button class="tab-btn" data-tab="evos">🧬 Evoluções</button>
+</nav>
+
+<main>
+  <section id="tab-anims" class="panel active">
+    <div class="grid-cards" id="animGrid"></div>
+  </section>
+
+  <section id="tab-games" class="panel">
+    <div class="grid-cards" id="gameGrid"></div>
+  </section>
+
+  <section id="tab-shop" class="panel">
+    <div id="shopContainer"></div>
+  </section>
+
+  <section id="tab-evos" class="panel">
+    <div class="grid-cards" id="evoGrid"></div>
+  </section>
+</main>
+
